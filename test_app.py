@@ -134,6 +134,25 @@ class CourseApiTests(unittest.TestCase):
         with self.assertLogs(codecrafthub.app.logger, "ERROR"):
             self.assertEqual(self.add().status_code, 500)
 
+    def test_cors(self):
+        origins = {
+            "http://localhost:5500": True,
+            "http://127.0.0.1:5500": True,
+            "null": True,
+            "https://example.com": False,
+            "http://localhost.example.com": False,
+        }
+        for origin, allowed in origins.items():
+            with self.subTest(origin):
+                response = self.client.options(
+                    "/api/courses/1", headers={"Origin": origin}
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    response.headers.get("Access-Control-Allow-Origin"),
+                    origin if allowed else None,
+                )
+
     def test_unknown_url_returns_json(self):
         response = self.client.get("/nope")
         self.assertEqual(response.status_code, 404)

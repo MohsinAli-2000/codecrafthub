@@ -7,6 +7,7 @@ Courses are saved in a plain JSON file, so there is no database to set up. There
 ## Features
 
 - Add, view, update and delete courses
+- A web dashboard (`index.html`) for managing courses in the browser
 - Track a target completion date and a status for each course
 - See how many courses are in each status
 - Data is kept in `courses.json`, which is created automatically
@@ -65,6 +66,13 @@ API will be available at: http://localhost:5000
 ```
 
 Leave this terminal open. Press `Ctrl+C` to stop the server.
+
+## Using the dashboard
+
+1. Start the server as shown above.
+2. Open `index.html` in your browser, either directly or with the Live Server extension in VS Code.
+
+The dashboard calls the API at `http://localhost:5000/api/courses`. CORS is enabled for pages on `localhost` or `127.0.0.1` and for HTML files opened directly. Other websites are not allowed to use the API.
 
 ## Course fields
 
@@ -250,6 +258,7 @@ These tests use a temporary file, so they do not change your own courses. The se
 ```text
 codecrafthub/
 ├── app.py             # The Flask application and all endpoints
+├── index.html         # The dashboard web page
 ├── test_app.py        # Automated tests
 ├── requirements.txt   # Python packages the project needs
 ├── courses.json       # Your courses (created when the app first runs)

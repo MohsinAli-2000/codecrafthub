@@ -5,6 +5,7 @@ Courses are stored in a plain JSON file (courses.json), so no database is needed
 
 import json
 import os
+import re
 import threading
 from datetime import datetime, timezone
 
@@ -18,6 +19,10 @@ DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "courses.js
 
 REQUIRED_FIELDS = ["name", "description", "target_date", "status"]
 VALID_STATUSES = ["Not Started", "In Progress", "Completed"]
+
+# Web pages allowed to call this API: any port on this computer, or an HTML file
+# opened directly in the browser (which sends the origin "null").
+ALLOWED_ORIGINS = re.compile(r"https?://(localhost|127\.0\.0\.1)(:\d+)?|null")
 
 # Flask can handle several requests at once. This lock lets only one of them
 # change the file at a time, so that no update is lost.
@@ -119,6 +124,22 @@ def validate_course(data, partial=False):
 def error_response(message, status_code):
     """Build a JSON error, so every error has the same shape."""
     return jsonify({"error": message}), status_code
+
+
+# ---------------------------------------------------------------------------
+# CORS: lets the dashboard (index.html) call this API from a browser
+# ---------------------------------------------------------------------------
+
+@app.after_request
+def add_cors_headers(response):
+    """Tell the browser that pages from allowed origins may use the API."""
+    response.headers["Vary"] = "Origin"
+    origin = request.headers.get("Origin", "")
+    if ALLOWED_ORIGINS.fullmatch(origin):
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return response
 
 
 # ---------------------------------------------------------------------------
